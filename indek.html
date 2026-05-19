@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nadhirah Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151821;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --border2: #2f3650;
+    --accent: #4f8ef7;
+    --accent2: #38d9a9;
+    --accent3: #f7934f;
+    --text: #e8eaf0;
+    --text2: #8b91a8;
+    --text3: #555e7a;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Background grid pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79, 142, 247, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79, 142, 247, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(79, 142, 247, 0.1);
+    border: 1px solid rgba(79, 142, 247, 0.25);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab:hover {
+    border-color: var(--border2);
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 0 20px rgba(79, 142, 247, 0.3);
+  }
+
+  .tab-icon { font-size: 15px; }
+
+  /* Main card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  /* Converter row */
+  .converter-row {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .field-group select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b91a8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .field-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .field-group input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 18px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    transition: border-color 0.2s;
+  }
+
+  .field-group input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.1);
+  }
+
+  .field-group input[readonly] {
+    color: var(--accent2);
+    border-color: rgba(56, 217, 169, 0.2);
+    cursor: default;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  .swap-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
+
+  .swap-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 18px;
+  }
+
+  .swap-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    transform: rotate(180deg);
+  }
+
+  /* Result box */
+  .result-box {
+    background: linear-gradient(135deg, rgba(56, 217, 169, 0.06), rgba(79, 142, 247, 0.06));
+    border: 1px solid rgba(56, 217, 169, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .result-main .result-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+
+  .result-value {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    color: var(--accent2);
+    word-break: break-all;
+  }
+
+  .result-formula {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .copy-btn {
+    padding: 8px 14px;
+    background: rgba(56, 217, 169, 0.1);
+    border: 1px solid rgba(56, 217, 169, 0.25);
+    border-radius: var(--radius-sm);
+    color: var(--accent2);
+    font-size: 12px;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .copy-btn:hover { background: rgba(56, 217, 169, 0.2); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.25rem 0;
+  }
+
+  /* Reference table */
+  .ref-heading {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .ref-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    transition: border-color 0.2s;
+  }
+
+  .ref-item:hover { border-color: var(--border2); }
+
+  .ref-item-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .ref-item-val {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Quick convert pills */
+  .quick-section {
+    margin-top: 1.5rem;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  .quick-heading {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .quick-pill {
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.15s;
+  }
+
+  .quick-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(79, 142, 247, 0.08);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 520px) {
+    .converter-row { grid-template-columns: 1fr 40px 1fr; gap: 8px; }
+    .swap-btn { width: 36px; height: 36px; font-size: 15px; }
+    .card { padding: 1rem; }
+    .result-box { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge">&#9670; Alat Pengiraan</div>
+    <h1>Nadhirah <span>Converter</span></h1>
+    <p>Panjang &bull; Luas &bull; Jisim &bull; Isipadu &bull; Suhu &mdash; termasuk unit Malaysia</p>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="panjang"><span class="tab-icon">&#8596;</span> Panjang</button>
+    <button class="tab" data-cat="luas"><span class="tab-icon">&#9632;</span> Luas</button>
+    <button class="tab" data-cat="jisim"><span class="tab-icon">&#9868;</span> Jisim</button>
+    <button class="tab" data-cat="isipadu"><span class="tab-icon">&#9671;</span> Isipadu</button>
+    <button class="tab" data-cat="suhu"><span class="tab-icon">&#9651;</span> Suhu</button>
+  </div>
+
+  <div class="card">
+    <div class="converter-row">
+      <div class="field-group">
+        <label>Unit Asal</label>
+        <select id="from-unit"></select>
+        <input type="number" id="from-val" value="1" placeholder="Nilai">
+      </div>
+      <div class="swap-wrap">
+        <button class="swap-btn" id="swap-btn" title="Tukar arah">&#8644;</button>
+      </div>
+      <div class="field-group">
+        <label>Unit Sasaran</label>
+        <select id="to-unit"></select>
+        <input type="number" id="to-val" placeholder="Hasil" readonly>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-main">
+        <div class="result-label">Keputusan Penukaran</div>
+        <div class="result-value" id="result-display">&mdash;</div>
+        <div class="result-formula" id="formula-display"></div>
+      </div>
+      <button class="copy-btn" id="copy-btn" onclick="copyResult()">
+        &#10697; Salin
+      </button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="ref-heading">Rujukan pantas &mdash; <span id="ref-title"></span></div>
+    <div class="ref-grid" id="ref-grid"></div>
+  </div>
+
+  <div class="quick-section">
+    <div class="quick-heading">Penukaran lazim</div>
+    <div class="quick-pills" id="quick-pills"></div>
+  </div>
+
+  <div class="footer">Dibina untuk kegunaan harian &bull; Termasuk unit tempatan Malaysia</div>
+
+</div>
+
+<script>
+const categories = {
+  panjang: {
+    label: "Panjang & Jarak",
+    units: [
+      { id: "mm", name: "Milimeter (mm)", toBase: 0.001 },
+      { id: "cm", name: "Sentimeter (cm)", toBase: 0.01 },
+      { id: "dm", name: "Desimeter (dm)", toBase: 0.1 },
+      { id: "m", name: "Meter (m)", toBase: 1 },
+      { id: "km", name: "Kilometer (km)", toBase: 1000 },
+      { id: "in", name: "Inci (in)", toBase: 0.0254 },
+      { id: "ft", name: "Kaki / Feet (ft)", toBase: 0.3048 },
+      { id: "yd", name: "Ela / Yard (yd)", toBase: 0.9144 },
+      { id: "mi", name: "Batu / Mile (mi)", toBase: 1609.344 },
+      { id: "nmi", name: "Batu nautika (nmi)", toBase: 1852 },
+      { id: "chain", name: "Rantai / Chain", toBase: 20.1168 },
+      { id: "furlong", name: "Furlong", toBase: 201.168 },
+    ],
+    refs: [
+      { name: "1 kaki", val: "= 30.48 cm" },
+      { name: "1 ela (yard)", val: "= 91.44 cm" },
+      { name: "1 batu (mile)", val: "= 1.609 km" },
+      { name: "1 inci", val: "= 2.54 cm" },
+      { name: "1 rantai", val: "= 20.12 m" },
+      { name: "1 km", val: "= 1,000 m" },
+    ],
+    quick: [
+      { from: "ft", to: "m", val: 1, label: "1 kaki → m" },
+      { from: "mi", to: "km", val: 1, label: "1 batu → km" },
+      { from: "cm", to: "in", val: 100, label: "100 cm → inci" },
+      { from: "km", to: "mi", val: 10, label: "10 km → batu" },
+    ]
+  },
+  luas: {
+    label: "Luas & Kawasan",
+    units: [
+      { id: "mm2", name: "mm² (milimeter persegi)", toBase: 0.000001 },
+      { id: "cm2", name: "cm² (sentimeter persegi)", toBase: 0.0001 },
+      { id: "m2", name: "m² (meter persegi)", toBase: 1 },
+      { id: "km2", name: "km² (kilometer persegi)", toBase: 1000000 },
+      { id: "ha", name: "Hektar (ha)", toBase: 10000 },
+      { id: "ekar", name: "Ekar / Acre", toBase: 4046.856 },
+      { id: "relong", name: "Relong (Malaysia)", toBase: 2833.029 },
+      { id: "ft2", name: "ft² (kaki persegi)", toBase: 0.092903 },
+      { id: "yd2", name: "yd² (ela persegi)", toBase: 0.836127 },
+      { id: "mi2", name: "mi² (batu persegi)", toBase: 2589988 },
+      { id: "are", name: "Are (a)", toBase: 100 },
+      { id: "in2", name: "in² (inci persegi)", toBase: 0.00064516 },
+    ],
+    refs: [
+      { name: "1 ekar", val: "= 4,047 m²" },
+      { name: "1 relong", val: "= 2,833 m²" },
+      { name: "1 hektar", val: "= 10,000 m²" },
+      { name: "1 ekar", val: "= 1.428 relong" },
+      { name: "1 hektar", val: "= 2.471 ekar" },
+      { name: "1 relong", val: "= 0.7 ekar" },
+    ],
+    quick: [
+      { from: "ekar", to: "m2", val: 1, label: "1 ekar → m²" },
+      { from: "relong", to: "ekar", val: 1, label: "1 relong → ekar" },
+      { from: "ha", to: "ekar", val: 1, label: "1 hektar → ekar" },
+      { from: "ha", to: "relong", val: 1, label: "1 hektar → relong" },
+    ]
+  },
+  jisim: {
+    label: "Jisim & Berat",
+    units: [
+      { id: "mg", name: "Miligram (mg)", toBase: 0.000001 },
+      { id: "g", name: "Gram (g)", toBase: 0.001 },
+      { id: "kg", name: "Kilogram (kg)", toBase: 1 },
+      { id: "t", name: "Tan metrik (t)", toBase: 1000 },
+      { id: "oz", name: "Auns / Ounce (oz)", toBase: 0.028349 },
+      { id: "lb", name: "Paun / Pound (lb)", toBase: 0.453592 },
+      { id: "st", name: "Stone (st)", toBase: 6.35029 },
+      { id: "ton_uk", name: "Tan UK (long ton)", toBase: 1016.05 },
+      { id: "ton_us", name: "Tan AS (short ton)", toBase: 907.185 },
+      { id: "kati", name: "Kati (Malaysia)", toBase: 0.6048 },
+      { id: "tahil", name: "Tahil (Malaysia)", toBase: 0.037799 },
+    ],
+    refs: [
+      { name: "1 kati", val: "= 604.8 g" },
+      { name: "1 tahil", val: "= 37.8 g" },
+      { name: "1 kati", val: "= 16 tahil" },
+      { name: "1 paun", val: "= 453.6 g" },
+      { name: "1 kg", val: "= 2.205 paun" },
+      { name: "1 auns", val: "= 28.35 g" },
+    ],
+    quick: [
+      { from: "kg", to: "lb", val: 1, label: "1 kg → paun" },
+      { from: "kati", to: "g", val: 1, label: "1 kati → gram" },
+      { from: "lb", to: "kg", val: 10, label: "10 paun → kg" },
+      { from: "kg", to: "kati", val: 1, label: "1 kg → kati" },
+    ]
+  },
+  isipadu: {
+    label: "Isipadu & Muatan",
+    units: [
+      { id: "ml", name: "Mililiter (ml)", toBase: 0.001 },
+      { id: "cl", name: "Sentiliter (cl)", toBase: 0.01 },
+      { id: "dl", name: "Desiliter (dl)", toBase: 0.1 },
+      { id: "l", name: "Liter (L)", toBase: 1 },
+      { id: "m3", name: "m³ (meter padu)", toBase: 1000 },
+      { id: "cm3", name: "cm³ (sentimeter padu)", toBase: 0.001 },
+      { id: "tsp", name: "Sudu kecil (tsp)", toBase: 0.00492892 },
+      { id: "tbsp", name: "Sudu besar (tbsp)", toBase: 0.0147868 },
+      { id: "cup", name: "Cawan (cup)", toBase: 0.236588 },
+      { id: "pt", name: "Pain / Pint (pt)", toBase: 0.473176 },
+      { id: "qt", name: "Quart (qt)", toBase: 0.946353 },
+      { id: "gal_us", name: "Gelen AS (US gal)", toBase: 3.78541 },
+      { id: "gal_uk", name: "Gelen UK (UK gal)", toBase: 4.54609 },
+      { id: "fl_oz", name: "Auns cecair (fl oz)", toBase: 0.0295735 },
+    ],
+    refs: [
+      { name: "1 liter", val: "= 1,000 ml" },
+      { name: "1 gelen (US)", val: "= 3.785 L" },
+      { name: "1 cawan", val: "= 236.6 ml" },
+      { name: "1 pint", val: "= 473.2 ml" },
+      { name: "1 sudu besar", val: "= 14.79 ml" },
+      { name: "1 m³", val: "= 1,000 L" },
+    ],
+    quick: [
+      { from: "l", to: "ml", val: 1, label: "1 liter → ml" },
+      { from: "cup", to: "ml", val: 1, label: "1 cawan → ml" },
+      { from: "gal_us", to: "l", val: 1, label: "1 gelen → liter" },
+      { from: "tbsp", to: "ml", val: 1, label: "1 sudu besar → ml" },
+    ]
+  },
+  suhu: {
+    label: "Suhu",
+    units: [
+      { id: "C", name: "Celsius (°C)", toBase: null },
+      { id: "F", name: "Fahrenheit (°F)", toBase: null },
+      { id: "K", name: "Kelvin (K)", toBase: null },
+      { id: "R", name: "Rankine (°R)", toBase: null },
+    ],
+    refs: [
+      { name: "Air sejuk", val: "0°C = 32°F" },
+      { name: "Suhu badan", val: "37°C = 98.6°F" },
+      { name: "Air mendidih", val: "100°C = 212°F" },
+      { name: "0 Kelvin", val: "= -273.15°C" },
+      { name: "Bilik (25°C)", val: "= 298.15 K" },
+      { name: "Beku", val: "273.15 K = 0°C" },
+    ],
+    quick: [
+      { from: "C", to: "F", val: 100, label: "100°C → °F" },
+      { from: "F", to: "C", val: 98.6, label: "98.6°F → °C" },
+      { from: "C", to: "K", val: 25, label: "25°C → Kelvin" },
+      { from: "C", to: "F", val: 37, label: "37°C → °F" },
+    ]
+  }
+};
+
+let currentCat = "panjang";
+
+function toC(val, u) {
+  if (u === "C") return val;
+  if (u === "F") return (val - 32) * 5/9;
+  if (u === "K") return val - 273.15;
+  if (u === "R") return (val - 491.67) * 5/9;
+}
+function fromC(val, u) {
+  if (u === "C") return val;
+  if (u === "F") return val * 9/5 + 32;
+  if (u === "K") return val + 273.15;
+  if (u === "R") return (val + 273.15) * 9/5;
+}
+
+function fmt(n) {
+  if (isNaN(n) || !isFinite(n)) return "—";
+  if (Math.abs(n) >= 1e9) return n.toExponential(4);
+  if (Math.abs(n) < 0.00001 && n !== 0) return n.toExponential(4);
+  if (Math.abs(n) >= 1000) return parseFloat(n.toFixed(4)).toLocaleString('ms-MY');
+  return parseFloat(n.toFixed(6)).toString();
+}
+
+function calculate() {
+  const fromUnit = document.getElementById("from-unit").value;
+  const toUnit = document.getElementById("to-unit").value;
+  const fromVal = parseFloat(document.getElementById("from-val").value);
+  const toInput = document.getElementById("to-val");
+  const resultDisplay = document.getElementById("result-display");
+  const formulaDisplay = document.getElementById("formula-display");
+
+  if (isNaN(fromVal)) {
+    toInput.value = "";
+    resultDisplay.textContent = "—";
+    formulaDisplay.textContent = "";
+    return;
+  }
+
+  let result;
+  const units = categories[currentCat].units;
+  const fUnit = units.find(u => u.id === fromUnit);
+  const tUnit = units.find(u => u.id === toUnit);
+
+  if (currentCat === "suhu") {
+    const inC = toC(fromVal, fromUnit);
+    result = fromC(inC, toUnit);
+  } else {
+    const baseVal = fromVal * fUnit.toBase;
+    result = baseVal / tUnit.toBase;
+  }
+
+  const formatted = fmt(result);
+  toInput.value = parseFloat(result.toFixed(8));
+  resultDisplay.textContent = formatted + " " + toUnit;
+  formulaDisplay.textContent = fromVal + " " + fromUnit + " = " + formatted + " " + toUnit;
+}
+
+function loadCategory(cat) {
+  currentCat = cat;
+  const data = categories[cat];
+  const fromSel = document.getElementById("from-unit");
+  const toSel = document.getElementById("to-unit");
+  fromSel.innerHTML = "";
+  toSel.innerHTML = "";
+  data.units.forEach((u, i) => {
+    fromSel.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+    toSel.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+  });
+  toSel.selectedIndex = 1;
+  document.getElementById("ref-title").textContent = data.label;
+  document.getElementById("ref-grid").innerHTML = data.refs.map(r =>
+    `<div class="ref-item"><div class="ref-item-name">${r.name}</div><div class="ref-item-val">${r.val}</div></div>`
+  ).join("");
+  document.getElementById("quick-pills").innerHTML = data.quick.map(q =>
+    `<button class="quick-pill" onclick="applyQuick('${q.from}','${q.to}',${q.val})">${q.label}</button>`
+  ).join("");
+  document.getElementById("from-val").value = 1;
+  calculate();
+}
+
+function applyQuick(from, to, val) {
+  document.getElementById("from-unit").value = from;
+  document.getElementById("to-unit").value = to;
+  document.getElementById("from-val").value = val;
+  calculate();
+}
+
+function copyResult() {
+  const text = document.getElementById("formula-display").textContent;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById("copy-btn");
+    const orig = btn.innerHTML;
+    btn.innerHTML = "&#10003; Disalin!";
+    setTimeout(() => btn.innerHTML = orig, 1500);
+  });
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  loadCategory(btn.dataset.cat);
+});
+
+document.getElementById("from-val").addEventListener("input", calculate);
+document.getElementById("from-unit").addEventListener("change", calculate);
+document.getElementById("to-unit").addEventListener("change", calculate);
+
+document.getElementById("swap-btn").addEventListener("click", () => {
+  const fromSel = document.getElementById("from-unit");
+  const toSel = document.getElementById("to-unit");
+  const toVal = document.getElementById("to-val").value;
+  const tmpIdx = fromSel.selectedIndex;
+  fromSel.selectedIndex = toSel.selectedIndex;
+  toSel.selectedIndex = tmpIdx;
+  if (toVal) document.getElementById("from-val").value = parseFloat(toVal);
+  calculate();
+});
+
+loadCategory("panjang");
+</script>
+
+</body>
+</html>
